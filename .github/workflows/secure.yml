@@ -1,0 +1,20 @@
+name: Security check
+# Runs tools/secure.py on every push and once a week. GitHub emails the person who pushed when it fails.
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 1 * * 1' # Mondays, 9:17 am in Singapore
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # Named by its full commit, not a tag, so that nobody can change what runs here.
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - run: python3 tools/secure.py

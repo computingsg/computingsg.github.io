@@ -2,6 +2,9 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+<!-- guard: written by tools/secure.py -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://cloudflareinsights.com; base-uri 'none'; form-action 'none'">
+<!-- /guard -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FAQ - HUAT BIG BIG</title>
     <style>
@@ -224,15 +227,15 @@
 
         <div class="controls">
             <div class="control-buttons">
-                <button class="control-btn" onclick="expandAll()">Expand All</button>
-                <button class="control-btn" onclick="collapseAll()">Collapse All</button>
+                <button class="control-btn" id="expand-all">Expand All</button>
+                <button class="control-btn" id="collapse-all">Collapse All</button>
             </div>
         </div>
 
         <div class="faq-content">
             <div class="accordion">
                 <div class="accordion-item">
-                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                    <div class="accordion-header">
                         <div class="accordion-title">Why is your school name HUAT BIG BIG?</div>
                         <div class="accordion-icon">▼</div>
                     </div>
@@ -254,7 +257,7 @@
                 </div>
 
                 <div class="accordion-item">
-                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                    <div class="accordion-header">
                         <div class="accordion-title">Do you provide O-level and A-level Computing tuition?</div>
                         <div class="accordion-icon">▼</div>
                     </div>
@@ -266,7 +269,7 @@
                 </div>
 
                 <div class="accordion-item">
-                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                    <div class="accordion-header">
                         <div class="accordion-title">What age groups do you cater to?</div>
                         <div class="accordion-icon">▼</div>
                     </div>
@@ -278,7 +281,7 @@
                 </div>
 
                 <div class="accordion-item">
-                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                    <div class="accordion-header">
                         <div class="accordion-title">Will I learn coding?</div>
                         <div class="accordion-icon">▼</div>
                     </div>
@@ -290,7 +293,7 @@
                 </div>
 
                 <div class="accordion-item">
-                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                    <div class="accordion-header">
                         <div class="accordion-title">How long are your courses?</div>
                         <div class="accordion-icon">▼</div>
                     </div>
@@ -302,7 +305,7 @@
                 </div>
 
                 <div class="accordion-item">
-                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                    <div class="accordion-header">
                         <div class="accordion-title">What are your class sizes?</div>
                         <div class="accordion-icon">▼</div>
                     </div>
@@ -314,7 +317,7 @@
                 </div>
 
                 <div class="accordion-item">
-                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                    <div class="accordion-header">
                         <div class="accordion-title">Do you offer online or in-person classes?</div>
                         <div class="accordion-icon">▼</div>
                     </div>
@@ -326,7 +329,7 @@
                 </div>
 
                 <!-- <div class="accordion-item">
-                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                    <div class="accordion-header">
                         <div class="accordion-title">Are your courses free or fee?</div>
                         <div class="accordion-icon">▼</div>
                     </div>
@@ -338,7 +341,7 @@
                 </div> -->
 
                 <div class="accordion-item">
-                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                    <div class="accordion-header">
                         <div class="accordion-title">Do you provide certificates upon completion?</div>
                         <div class="accordion-icon">▼</div>
                     </div>
@@ -350,7 +353,7 @@
                 </div>
                 
                 <div class="accordion-item">
-                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                    <div class="accordion-header">
                         <div class="accordion-title">How do I enroll?</div>
                         <div class="accordion-icon">▼</div>
                     </div>
@@ -366,42 +369,6 @@
         <a href="index.html" class="back-link">← Back to Home</a>
     </div>
 
-    <script>
-        function toggleAccordion(header) {
-            const content = header.nextElementSibling;
-            const icon = header.querySelector('.accordion-icon');
-            const isActive = content.classList.contains('active');
-
-            if (isActive) {
-                content.classList.remove('active');
-                header.classList.remove('active');
-                icon.classList.remove('active');
-            } else {
-                content.classList.add('active');
-                header.classList.add('active');
-                icon.classList.add('active');
-            }
-        }
-
-        function expandAll() {
-            const contents = document.querySelectorAll('.accordion-content');
-            const headers = document.querySelectorAll('.accordion-header');
-            const icons = document.querySelectorAll('.accordion-icon');
-
-            contents.forEach(content => content.classList.add('active'));
-            headers.forEach(header => header.classList.add('active'));
-            icons.forEach(icon => icon.classList.add('active'));
-        }
-
-        function collapseAll() {
-            const contents = document.querySelectorAll('.accordion-content');
-            const headers = document.querySelectorAll('.accordion-header');
-            const icons = document.querySelectorAll('.accordion-icon');
-
-            contents.forEach(content => content.classList.remove('active'));
-            headers.forEach(header => header.classList.remove('active'));
-            icons.forEach(icon => icon.classList.remove('active'));
-        }
-    </script>
+    <script src="js/faq.js?v=1"></script>
 </body>
 </html>
