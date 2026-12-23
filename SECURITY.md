@@ -8,7 +8,7 @@ Please report a weakness in private. Write to huatbigbig@computing.sg, and say w
 
 - Put scripts in files. A `<script>` typed into a page will not run, because each page carries a Content Security Policy that refuses it.
 - Add events with `addEventListener`, not `onclick=""`.
-- The short links in `goto/` only send visitors on, so they carry no policy. Delete a short link when its event is over, because anyone can still follow it.
+- The short links in `goto/` only send visitors on, so they carry no policy. They are kept after an event, because recurring events use them again.
 - Don't load scripts from another site. Keep a copy here, with its licence.
 - Never put text that somebody typed, or data that came from a server, into `innerHTML` as it is.
 - Never commit a key, password or anyone's personal details. This repository is public, and its history keeps everything. If a key gets in, cancel the key first, and then remove it.
