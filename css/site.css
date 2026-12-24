@@ -84,9 +84,11 @@ h2 {
   text-decoration-thickness: 3px;
 }
 
+/* The logo file has room above and below for its movement. The margins take that room back. */
 .site-header img {
   width: auto;
-  height: 2rem;
+  height: 2.5rem;
+  margin-block: -0.25rem;
 }
 
 .site-header ul {
