@@ -1,303 +1,78 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-SG">
 <head>
-    <meta charset="UTF-8">
+  <meta charset="UTF-8">
 <!-- guard: written by tools/secure.py -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://cloudflareinsights.com; base-uri 'none'; form-action 'none'">
 <!-- /guard -->
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HUAT BIG BIG</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Open Sans', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #FFD700 0%, #FF8C00 100%);
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-        }
-
-        .site-footer {
-            margin-top: 40px;
-            text-align: center;
-        }
-
-        .footer-link {
-            color: rgba(255, 255, 255, 0.9);
-            text-decoration: none;
-            font-weight: 600;
-            font-size: 1.1rem;
-            padding-bottom: 5px;
-            border-bottom: 2px solid rgba(255, 255, 255, 0.5);
-            transition: all 0.3s ease;
-            display: inline-block;
-        }
-
-        .footer-link:hover {
-            color: #FFFFFF;
-            border-bottom-color: #FFFFFF;
-            transform: translateY(-2px);
-        }
-
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            background: rgba(255, 254, 247, 0.95);
-            border-radius: 20px;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
-            padding: 80px 40px;
-            backdrop-filter: blur(10px);
-            text-align: center;
-        }
-
-        .main-title {
-            font-size: 3.2rem;
-            font-weight: 900;
-            color: #2C3E50;
-            margin-bottom: 30px;
-            letter-spacing: 2px;
-            font-family: 'Poppins', 'Montserrat', 'Inter', sans-serif;
-            white-space: nowrap;
-        }
-
-        .red-text {
-            color: #B22222;
-            text-shadow: 0 4px 8px rgba(178, 34, 34, 0.4);
-        }
-
-        .subtitle {
-            font-size: 2.1rem;
-            color: #34495E;
-            margin-bottom: 50px;
-            font-weight: 400;
-            font-family: 'Lora', 'Crimson Text', 'Merriweather', serif;
-            white-space: nowrap;
-        }
-
-        .nav-links {
-            display: flex;
-            justify-content: center;
-            gap: 30px;
-            flex-wrap: wrap;
-        }
-
-        .nav-link {
-            display: inline-block;
-            padding: 15px 30px;
-            color: white;
-            text-decoration: none;
-            border-radius: 50px;
-            font-weight: 600;
-            font-size: 1.1rem;
-            transition: all 0.3s ease;
-            margin: 10px;
-            width: 150px;
-            text-align: center;
-        }
-
-        .nav-link:hover {
-            transform: translateY(-3px);
-        }
-
-        .nav-link.curriculum {
-            background: linear-gradient(135deg, #26D0CE 0%, #1A2980 100%);
-            box-shadow: 0 8px 20px rgba(38, 208, 206, 0.3);
-        }
-
-        .nav-link.curriculum:hover {
-            box-shadow: 0 12px 30px rgba(38, 208, 206, 0.4);
-            background: linear-gradient(135deg, #1A2980 0%, #26D0CE 100%);
-        }
-
-        .nav-link.pedagogy {
-            background: linear-gradient(135deg, #8E44AD 0%, #E91E63 100%);
-            box-shadow: 0 8px 20px rgba(142, 68, 173, 0.3);
-        }
-
-        .nav-link.pedagogy:hover {
-            box-shadow: 0 12px 30px rgba(142, 68, 173, 0.4);
-            background: linear-gradient(135deg, #E91E63 0%, #8E44AD 100%);
-        }
-
-        .nav-link.staff {
-            background: linear-gradient(135deg, #4A90E2 0%, #7B68EE 100%);
-            box-shadow: 0 8px 20px rgba(74, 144, 226, 0.3);
-        }
-
-        .nav-link.staff:hover {
-            box-shadow: 0 12px 30px rgba(74, 144, 226, 0.4);
-            background: linear-gradient(135deg, #7B68EE 0%, #4A90E2 100%);
-        }
-
-        .quote-box {
-            background: #DC143C;
-            border: 3px solid #B22222;
-            border-left: 8px solid #B22222;
-            padding: 25px 30px;
-            margin: 50px auto 30px;
-            border-radius: 15px;
-            box-shadow: 0 8px 20px rgba(220, 20, 60, 0.4);
-            font-style: italic;
-            font-size: 1.3rem;
-            color: #FFFFFF;
-            max-width: 600px;
-            line-height: 1.5;
-            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.9);
-            position: relative;
-            overflow: hidden;
-        }
-        
-        .quote-box::after {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: linear-gradient(45deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%);
-            pointer-events: none;
-        }
-        
-        .quote-box::before {
-            content: 'SG60';
-            position: absolute;
-            top: 10px;
-            right: 15px;
-            font-size: 0.8rem;
-            font-weight: bold;
-            color: #FFFFFF;
-            background: #FF0000;
-            padding: 3px 8px;
-            border-radius: 12px;
-            text-shadow: none;
-            font-style: normal;
-        }
-
-        .action-buttons {
-            display: flex;
-            gap: 20px;
-            justify-content: center;
-            margin-top: 20px;
-            flex-wrap: wrap;
-        }
-
-        .action-button {
-            display: inline-block;
-            padding: 18px 40px;
-            background: linear-gradient(135deg, #FFD700 0%, #FF8C00 100%);
-            color: #2C3E50;
-            text-decoration: none;
-            border-radius: 50px;
-            font-weight: 700;
-            font-size: 1.2rem;
-            transition: all 0.3s ease;
-            box-shadow: 0 8px 20px rgba(255, 215, 0, 0.3);
-            width: 140px;
-            text-align: center;
-            box-sizing: border-box;
-            white-space: nowrap;
-        }
-
-        .action-button:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 12px 30px rgba(255, 215, 0, 0.4);
-            background: linear-gradient(135deg, #FF8C00 0%, #FFD700 100%);
-        }
-
-        .welcome-text {
-            font-size: 1.2rem;
-            color: #566573;
-            margin-bottom: 40px;
-            line-height: 1.6;
-            font-weight: 300;
-            font-family: 'Open Sans', 'Lato', 'Source Sans Pro', sans-serif;
-        }
-
-        @media (max-width: 1024px) {
-            .main-title {
-                white-space: normal;
-                line-height: 1.2;
-            }
-            
-            .subtitle {
-                white-space: normal;
-                font-size: 2.5rem;
-            }
-        }
-
-        @media (max-width: 768px) {
-            .container {
-                padding: 60px 30px;
-            }
-
-            .main-title {
-                font-size: 2.5rem;
-                white-space: normal;
-                line-height: 1.2;
-            }
-
-            .subtitle {
-                font-size: 1.8rem;
-                white-space: normal;
-            }
-
-            .nav-links {
-                flex-direction: column;
-                align-items: center;
-            }
-
-            .nav-link {
-                width: 200px;
-            }
-        }
-
-        @media (max-width: 480px) {
-            .main-title {
-                font-size: 2rem;
-                letter-spacing: 1px;
-            }
-
-            .container {
-                padding: 40px 20px;
-            }
-        }
-    </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HUAT BIG BIG</title>
+  <meta name="description" content="A computing school in Singapore, run by ComputingSG.">
+  <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
-    <div class="container">
-        <h1 class="main-title">Do you want to <span class="red-text">HUAT BIG BIG</span>?</h1>
-        <p class="subtitle">Advancing Computing Education in Singapore</p>
-        
-        <div class="welcome-text">
-            <p>Nurturing High Agency Learners to Impact the World Positively Through Technology</p>
-        </div>
-        
-        <div class="nav-links">
-            <a href="curriculum.html" class="nav-link curriculum">Curriculum</a>
-            <a href="pedagogy.html" class="nav-link pedagogy">Pedagogy</a>
-            <a href="staff.html" class="nav-link staff">Staff</a>
-        </div>
-        
-        <div class="quote-box">
-            "10 years from now this will be a metropolis.<br>Never fear."
-        </div>
-        
-        <div class="action-buttons">
-            <a href="faq.html" class="action-button">FAQ</a>
-            <a href="https://computing.sg/goto/huatbigbig" class="action-button" target="_blank">Join us</a>
-        </div>
-    </div>
-    
-    <footer class="site-footer">
-        <a href="about.html" class="footer-link">About ComputingSG</a>
-    </footer>
+  <header class="site-header">
+    <a href="index.html"><img src="static/computingsg.svg" alt="ComputingSG home" width="226" height="32"></a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="projects.html">Projects</a></li>
+        <li><a href="curriculum.html">Curriculum</a></li>
+        <li><a href="pedagogy.html">Pedagogy</a></li>
+        <li><a href="staff.html">Staff</a></li>
+        <li><a href="faq.html">FAQ</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="https://computing.sg/goto/huatbigbig">Join us</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>Do you want to HUAT BIG BIG?</h1>
+      <p class="subtitle">Advancing Computing Education in Singapore</p>
+      <p>Nurturing High Agency Learners to Impact the World Positively Through Technology</p>
+      <a class="button" href="https://computing.sg/goto/huatbigbig">Join us</a>
+    </section>
+
+    <section class="section">
+      <h2>Our projects</h2>
+      <ul class="cards">
+        <li>
+          <img src="static/projects/better-computing.webp" alt="Better Computing home page, with students working on a railway track" width="1440" height="900">
+          <h3><a href="https://computing.sg/bettercomputing/">Better Computing</a></h3>
+          <p>Computing courses with lessons, working models and practice questions, from lower secondary to A&#8209;Level and International Baccalaureate.</p>
+          <p class="audience">For Secondary 1 to JC/IB students and teachers</p>
+        </li>
+        <li>
+          <img src="static/projects/miras-code-quest.webp" alt="Mira’s Code Quest home page, with Mira walking beside her robot Bit" width="1440" height="900">
+          <h3><a href="https://computing.sg/ibcs/">Mira’s Code Quest</a></h3>
+          <p>A story that takes you through IB Computer Science. You solve cases and run Python and Java in the browser.</p>
+          <p class="audience">For IB Diploma students</p>
+        </li>
+        <li>
+          <img src="static/projects/sg-noai-prep.webp" alt="SG NOAI Prep home page, with the Marina Bay skyline at night" width="1440" height="900">
+          <h3><a href="https://computing.sg/noaip/">SG NOAI Prep</a></h3>
+          <p>Study guides, quizzes and mock papers on maths, computing and AI, with Python labs that run in the browser.</p>
+          <p class="audience">For students preparing for the National Olympiad in AI 2027</p>
+        </li>
+      </ul>
+      <p><a href="projects.html">See all projects</a></p>
+    </section>
+
+    <figure class="quote">
+      <blockquote>“Ten years from now, this will be a metropolis. Never fear.”</blockquote>
+      <figcaption><a href="https://www.sg101.gov.sg/resources/archives/quote-lee-kuan-yew-sree-narayana-mission/">Lee Kuan Yew, 12 September 1965</a></figcaption>
+      <span class="stamp">SG60</span>
+    </figure>
+
+    <section class="partners">
+      <h2>Partners</h2>
+      <p>Teach computing, or want to work with us? <a href="about.html">Get in touch.</a></p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>ComputingSG, UEN 202543223R</p>
+  </footer>
 </body>
 </html>

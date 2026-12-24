@@ -1,237 +1,82 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-SG">
 <head>
-    <meta charset="UTF-8">
+  <meta charset="UTF-8">
 <!-- guard: written by tools/secure.py -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://cloudflareinsights.com; base-uri 'none'; form-action 'none'">
 <!-- /guard -->
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Support Staff</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            padding: 40px 20px;
-        }
-
-        .container {
-            max-width: 1400px;
-            margin: 0 auto;
-            background: rgba(255, 255, 255, 0.95);
-            border-radius: 20px;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
-            padding: 60px 20px;
-            backdrop-filter: blur(10px);
-        }
-
-        .header {
-            text-align: center;
-            margin-bottom: 60px;
-        }
-
-        .header h1 {
-            color: #2c3e50;
-            font-size: 3rem;
-            font-weight: 700;
-            margin-bottom: 10px;
-            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
-        }
-
-        .header p {
-            color: #7f8c8d;
-            font-size: 1.2rem;
-            font-weight: 300;
-        }
-
-        .staff-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 20px;
-            margin-bottom: 40px;
-            max-width: 100%;
-        }
-
-        .staff-grid-second {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 20px;
-            max-width: 100%;
-        }
-
-        .staff-card {
-            background: white;
-            border-radius: 15px;
-            padding: 30px;
-            text-align: center;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-            transition: all 0.3s ease;
-            border: 2px solid transparent;
-        }
-
-        .staff-card:hover {
-            transform: translateY(-10px);
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
-            border-color: #3498db;
-        }
-
-        .staff-image {
-            width: 200px;
-            height: 200px;
-            border-radius: 50%;
-            margin: 0 auto 25px;
-            border: 5px solid #ecf0f1;
-            transition: all 0.3s ease;
-            object-fit: cover;
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
-        }
-
-        .staff-card:hover .staff-image {
-            border-color: #3498db;
-            transform: scale(1.05);
-        }
-
-        .staff-name {
-            font-size: 1.5rem;
-            font-weight: 600;
-            color: #2c3e50;
-            margin-bottom: 8px;
-            white-space: nowrap;
-        }
-
-        .staff-title {
-            font-size: 1.1rem;
-            color: #3498db;
-            font-weight: 500;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-
-        .support-badge {
-            background: linear-gradient(45deg, #9b59b6, #8e44ad);
-            color: white;
-            padding: 5px 15px;
-            border-radius: 20px;
-            font-size: 0.9rem;
-            margin-top: 10px;
-            display: inline-block;
-        }
-
-        @media (max-width: 1200px) {
-            .staff-grid {
-                grid-template-columns: repeat(2, 1fr);
-                gap: 20px;
-            }
-
-            .staff-grid-second {
-                grid-template-columns: repeat(2, 1fr);
-                gap: 20px;
-            }
-        }
-
-        @media (max-width: 768px) {
-            .container {
-                padding: 40px 15px;
-            }
-
-            .header h1 {
-                font-size: 2.2rem;
-            }
-
-            .staff-grid {
-                grid-template-columns: 1fr;
-                gap: 30px;
-            }
-
-            .staff-grid-second {
-                grid-template-columns: 1fr;
-                gap: 30px;
-            }
-
-            .staff-image {
-                width: 150px;
-                height: 150px;
-            }
-
-            .staff-name {
-                font-size: 1.3rem;
-            }
-        }
-
-        .decorative-line {
-            width: 100px;
-            height: 4px;
-            background: linear-gradient(45deg, #3498db, #2980b9);
-            margin: 20px auto;
-            border-radius: 2px;
-        }
-    </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Support Staff - HUAT BIG BIG</title>
+  <meta name="description" content="The people who support learners at HUAT BIG BIG.">
+  <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
-    <div class="container">
-        <div class="header">
-            <h1>Support Staff</h1>
-            <div class="decorative-line"></div>
-            <p>Supporting you in your Computing journey</p>
-        </div>
+  <header class="site-header">
+    <a href="index.html"><img src="static/computingsg.svg" alt="ComputingSG home" width="226" height="32"></a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="projects.html">Projects</a></li>
+        <li><a href="curriculum.html">Curriculum</a></li>
+        <li><a href="pedagogy.html">Pedagogy</a></li>
+        <li><a href="staff.html" aria-current="page">Staff</a></li>
+        <li><a href="faq.html">FAQ</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="https://computing.sg/goto/huatbigbig">Join us</a></li>
+      </ul>
+    </nav>
+  </header>
 
-        <div class="staff-grid">
-             <div class="staff-card">
-                 <img src="static/principal_lim.png" alt="Lim Boon Tat" class="staff-image">
-                 <div class="staff-name">Lim Boon Tat</div>
-                 <div class="support-badge">AM</div>
-             </div>
+  <main>
+    <section class="section">
+      <h1>Support Staff</h1>
+      <p class="intro">Supporting you in your Computing journey</p>
+      <ul class="staff">
+        <li>
+          <img src="static/principal_lim.png" alt="" width="800" height="800">
+          <h2>Lim Boon Tat</h2>
+          <p>AM</p>
+        </li>
+        <li>
+          <img src="static/principal_teh.png" alt="" width="800" height="800">
+          <h2>Teh Kim Wee</h2>
+          <p>Security Guard</p>
+        </li>
+        <li>
+          <img src="static/attendant_gi.png" alt="" width="800" height="800">
+          <h2>Gi Soong Chee</h2>
+          <p>School Attendant</p>
+        </li>
+        <li>
+          <img src="static/chungweitat.png" alt="" width="800" height="800">
+          <h2>Chung Wei Tat</h2>
+          <p>AI</p>
+        </li>
+        <li>
+          <img src="static/leonghonwai.png" alt="" width="800" height="800">
+          <h2>Prof Leong Hon Wai</h2>
+          <p>Computational Thinking</p>
+        </li>
+        <li>
+          <img src="static/limjing-yi.png" alt="" width="800" height="800">
+          <h2>Lim Jing-Yi</h2>
+          <p>Projects</p>
+        </li>
+        <li>
+          <img src="static/yeeshenhao.png" alt="" width="800" height="800">
+          <h2>Yee Shen Hao</h2>
+          <p>Financial Literacy</p>
+        </li>
+        <li>
+          <img src="static/zhangmelvin.png" alt="" width="800" height="800">
+          <h2>Dr Melvin Zhang</h2>
+          <p>Web3</p>
+        </li>
+      </ul>
+    </section>
+  </main>
 
-             <div class="staff-card">
-                 <img src="static/principal_teh.png" alt="Teh Kim Wee" class="staff-image">
-                 <div class="staff-name">Teh Kim Wee</div>
-                 <div class="support-badge">Security Guard</div>
-             </div>
-
-             <div class="staff-card">
-                  <img src="static/attendant_gi.png" alt="Gi Soong Chee" class="staff-image">
-                  <div class="staff-name">Gi Soong Chee</div>
-                  <div class="support-badge">School Attendant</div>
-              </div>
-
-              <div class="staff-card">
-                  <img src="static/chungweitat.png" alt="Chung Wei Tat" class="staff-image">
-                  <div class="staff-name">Chung Wei Tat</div>
-                  <div class="support-badge">AI</div>
-              </div>
-          </div>
-
-          <div class="staff-grid-second">
-              <div class="staff-card">
-                  <img src="static/leonghonwai.png" alt="Leong Hon Wai" class="staff-image">
-                  <div class="staff-name">Prof Leong Hon Wai</div>
-                  <div class="support-badge">Computational Thinking</div>
-              </div>
-
-              <div class="staff-card">
-                  <img src="static/limjing-yi.png" alt="Lim Jing-Yi" class="staff-image">
-                  <div class="staff-name">Lim Jing-Yi</div>
-                  <div class="support-badge">Projects</div>
-              </div>
-
-              <div class="staff-card">
-                  <img src="static/yeeshenhao.png" alt="Yee Shen Hao" class="staff-image">
-                  <div class="staff-name">Yee Shen Hao</div>
-                  <div class="support-badge">Financial Literacy</div>
-              </div>
-
-              <div class="staff-card">
-                  <img src="static/zhangmelvin.png" alt="Zhang Melvin" class="staff-image">
-                  <div class="staff-name">Dr Melvin Zhang</div>
-                  <div class="support-badge">Web3</div>
-              </div>
-          </div>
-     </div>
- </body>
- </html>
+  <footer class="site-footer">
+    <p>ComputingSG, UEN 202543223R</p>
+  </footer>
+</body>
+</html>
