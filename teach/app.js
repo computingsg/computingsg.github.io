@@ -252,17 +252,21 @@ function drawMake() {
 
 /* ---------- Teacher: ask in your own words ---------- */
 // ask.js turns the words into steps. This part carries them out on the pack, as one change that Undo takes back.
-const TOPIC = { search: 'linear search', binary: 'binary search', best: 'smallest and largest', total: 'total and average', pick: 'extraction', split: 'splitting a string', sort: 'sorting', design: 'planning a solution' };
-const TRY = ['Give me 3 variations of linear search questions', 'Plan a 20 minute lesson on averages for three groups', 'Make 2 harder questions on extraction for Milo', 'Add a card game for Kopi', 'Tell Teh to work in pairs', 'Another version of question 1', 'Print a worksheet with answers'];
+const TOPIC = { search: 'linear search', binary: 'binary search', best: 'smallest and largest', total: 'total and average', pick: 'extraction', split: 'splitting a string', sort: 'sorting', design: 'planning a solution', grow: 'Big-O' };
+const SORTS = { bubble: 'bubble sort', insertion: 'insertion sort', merge: 'merge sort', quicksort: 'quicksort' };
+const topicName = (a) => (a.sub?.length ? list(a.sub.map((x) => SORTS[x])) : TOPIC[a.aim]);
+const halves = (p) => /binary|halv/i.test(p.title + p.words + p.does);
+const topicOf = (p) => (p.made ? FRESH.kinds[p.made].aim : C.ask.main && p.aim === 'search' && halves(p) ? 'binary' : p.aim);
+const topTopic = (g) => { const c = {}; g.p.forEach(([id]) => { const t = topicOf(BY[id]); c[t] = (c[t] || 0) + 1; }); return Object.keys(c).sort((a, b) => c[b] - c[a])[0] || C.ask.main || ''; };
 let asked = { text: '', msgs: [], ids: [], topics: false }, askEl, askOut;
 const mixed = (l) => { const s = [...l]; for (let i = s.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [s[i], s[j]] = [s[j], s[i]]; } return s; };
 const count = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 const inPack = (id) => pack.g.some((g) => g.p.some(([x]) => x === id));
-function newOnes({ aim, n, form, hard, same, avoid }, msgs = []) { // ids of n new questions, each of another kind while there are enough kinds
-  const mine = Object.entries(FRESH.kinds).filter(([, k]) => k.aim === aim).map(([id, k]) => ({ id, ...k }));
+function newOnes({ aim, sub, n, form, hard, same, avoid }, msgs = []) { // ids of n new questions, each of another kind while there are enough kinds
+  const mine = Object.entries(FRESH.kinds).filter(([, k]) => k.aim === aim && (!sub?.length || sub.includes(k.sub)) && (C.lv > 5 || !k.lv)).map(([id, k]) => ({ id, ...k }));
   if (!mine.length) return [];
   let l = mine.filter((k) => !form || (form === 'quick' || form === 'exam' ? k.form === form : k.id.endsWith('-' + form)));
-  if (!l.length) { msgs.push(`There is no question of that type on ${TOPIC[aim]} yet, so I chose other types.`); l = mine; }
+  if (!l.length) { msgs.push(`There is no question of that type on ${topicName({ aim, sub })} yet, so I chose other types.`); l = mine; }
   if (hard) { const near = l.filter((k) => k.hard === hard), next = l.filter((k) => k.hard === 2); l = near.length ? near : next.length ? next : l; }
   const q = mixed(l.filter((k) => k.form === 'quick')), e = mixed(l.filter((k) => k.form === 'exam')), order = [];
   while (q.length || e.length) order.push(...q.splice(0, 2), ...e.splice(0, 1));
@@ -271,19 +275,19 @@ function newOnes({ aim, n, form, hard, same, avoid }, msgs = []) { // ids of n n
   if (ids.length < n) msgs.push('There are no more different questions of that type.');
   return ids;
 }
-function ready(aim, kinds, had) { // pieces from the sites, nearest to this course first
-  const real = aim === 'binary' ? 'search' : aim, bin = (p) => /binary|halv/i.test(p.title + p.words + p.does);
-  return HERE.filter((p) => p.aim === real && kinds.includes(p.kind) && !had.includes(p.id) && (aim !== 'binary' || bin(p))).sort((a, b) => Math.abs(a.lv - C.lv) - Math.abs(b.lv - C.lv) || (aim === 'search' && bin(a) - bin(b)) || a.min - b.min).map((p) => p.id);
+function ready(aim, kinds, had, sub) { // pieces from the sites, nearest to this course first
+  const real = aim === 'binary' ? 'search' : aim, bin = halves, on = (p) => !sub?.length || sub.some((x) => new RegExp(x, 'i').test(p.title + p.words + p.does));
+  return HERE.filter((p) => p.aim === real && kinds.includes(p.kind) && !had.includes(p.id) && (aim !== 'binary' || bin(p)) && on(p)).sort((a, b) => Math.abs(a.lv - C.lv) - Math.abs(b.lv - C.lv) || (aim === 'search' && bin(a) - bin(b)) || a.min - b.min).map((p) => p.id);
 }
-function lessonFor(aim, level, most) { // level: 0 gentler, 1 middle, 2 harder
+function lessonFor(aim, level, most, sub) { // level: 0 gentler, 1 middle, 2 harder
   const out = [], put = (id) => { if (id && !out.includes(id) && out.reduce((n, x) => n + BY[x].min, 0) + BY[id].min <= most && out.length < MAX.pieces) out.push(id); };
-  const q = (o) => newOnes({ aim, n: 1, avoid: out, ...o })[0];
-  if (level === 0) ready(aim, ['paper'], []).slice(0, 1).forEach(put);
-  if (level < 2) ready(aim, ['notes'], []).slice(0, 1).forEach(put);
+  const q = (o) => newOnes({ aim, sub, n: 1, avoid: out, ...o })[0];
+  if (level === 0) ready(aim, ['paper'], [], sub).slice(0, 1).forEach(put);
+  if (level < 2) ready(aim, ['notes'], [], sub).slice(0, 1).forEach(put);
   const plan = [[{ form: 'quick', hard: 1 }, { form: 'quick', hard: 1 }, { form: 'trace' }, { form: 'quick', hard: 2 }], [{ form: 'quick', hard: 1 }, { form: 'quick', hard: 2 }, { form: 'trace' }, { form: 'quick', hard: 3 }, { form: 'write' }], [{ form: 'quick', hard: 3 }, { form: 'bug' }, { form: 'write' }, { form: 'trace' }, { form: 'quick', hard: 2 }]][level];
   const add = (o, twice) => { const id = q(o); if (id && !out.some((x) => BY[x].made && BY[x].made === BY[id].made && !twice)) put(id); };
   plan.forEach((o) => add(o));
-  if (!plan.some((o) => q(o))) ready(aim, ['question', 'try', 'code', 'story'], out).forEach(put);
+  if (!plan.some((o) => q(o))) ready(aim, ['question', 'try', 'code', 'story'], out, sub).forEach(put);
   for (let i = 0; i < 24 && out.length < 10; i++) add(i < 12 ? {} : { hard: level + 1 }, i > 11); // fill a longer lesson
   return out.map((id) => [id, '']);
 }
@@ -300,7 +304,7 @@ const named = (names) => { // the groups that were named. A group that is not th
 const list = (l) => (l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} and ${l.at(-1)}`);
 const who = (gs) => (gs.length === pack.g.length && gs.length > 1 ? 'every group' : gs[0]?.n === 'Everyone' ? 'your pack' : list(gs.map((g) => g.n)));
 // Other versions of made questions. Some kinds have only a few, so compare the words: the button must always change something, and a set must not repeat itself.
-const wordsOf = (p) => p.in.q + (p.in.code || '');
+const wordsOf = (p) => p.in.q + (p.in.code || '') + (p.in.opts || '');
 function others(kinds, avoid = pack.g.flatMap((g) => g.p.map(([x]) => x))) {
   const seen = new Set(avoid.filter((x) => BY[x] && BY[x].made).map((x) => wordsOf(BY[x])));
   return kinds.map((k) => { for (let i = 0; i < 150; i++) { const id = FRESH.id(k), w = wordsOf(FRESH.make(id)); if (!seen.has(w)) { seen.add(w); return id; } } return ''; }).filter((id) => id && has(id));
@@ -309,21 +313,22 @@ const swapFor = (id) => others([BY[id].made])[0] || others([BY[id].made], [id])[
 function doStep(a, res) {
   const say1 = (t) => { if (t) res.msgs.push(t); };
   if (a.need) { res.topics = true; return say1('Which topic should it be about?'); }
+  if (['make', 'lesson', 'find'].includes(a.do) && !C.ask.topics.includes(a.aim)) return say1(`This page is about ${C.ask.ready}. For ${TOPIC[a.aim]}, use the G3 page.`);
   if (a.do === 'look') { find = { q: a.text.replace(/^(give me|show me|find|search for|i need|i want|add|make) /, ''), kind: '', lv: '', time: '', paper: false }; const n = results().length; if (!n) find.q = ''; res.side = 'find'; res.redraw = true; return say1(n ? `I was not sure what to do, so I searched for “${find.q}”. The list below has ${count(n, 'piece')}.` : 'I did not understand that. Try one of the examples below.'); }
   if (a.do === 'clear') { pack = blank(); cur = 0; return say1('The pack is empty now.'); }
   if (a.do === 'title') { pack.t = a.text.slice(0, MAX.title); return say1(`The title is now “${pack.t}”.`); }
   if (a.do === 'links' || a.do === 'student' || a.do === 'paper') { if (!pack.g.some((g) => g.p.length)) return say1('The pack is empty, so there is nothing to share yet.'); if (a.do === 'paper') answers = a.answers; res.then = a.do; return a.do === 'links' ? say1('The links are ready, under Share.') : null; }
   if (a.do === 'lesson') {
     const names = a.g.length && a.g[0] !== '*' ? a.g : a.many > 1 ? ['Kopi', 'Teh', 'Milo', 'Bandung'].slice(0, a.many) : ['Everyone'], had = pack.g.some((g) => g.p.length);
-    const lv = names.length === 1 ? [1] : [0, 1, 2, 1], g = names.slice(0, MAX.groups).map((n, i) => ({ n, i: '', k: 0, o: 0, p: lessonFor(a.aim, lv[i], a.min) }));
-    if (!g.some((x) => x.p.length)) return say1(`Nothing on ${TOPIC[a.aim]} fits into ${a.min} minutes. Try a longer time.`);
-    const t = TOPIC[a.aim]; pack = { t: t[0].toUpperCase() + t.slice(1), f: '', g }; cur = 0;
+    const lv = names.length === 1 ? [1] : [0, 1, 2, 1], g = names.slice(0, MAX.groups).map((n, i) => ({ n, i: '', k: 0, o: 0, p: lessonFor(a.aim, lv[i], a.min, a.sub) }));
+    if (!g.some((x) => x.p.length)) return say1(`Nothing on ${topicName(a)} fits into ${a.min} minutes. Try a longer time.`);
+    const t = topicName(a); pack = { t: t[0].toUpperCase() + t.slice(1), f: '', g }; cur = 0;
     g.forEach((x) => x.p.forEach(([id]) => BY[id].made && res.ids.push(id)));
     return say1(`Here is a lesson on ${t}${g.length > 1 ? ` for ${list(g.map((x) => x.n))}, from gentler to harder` : ''}: ${list(g.map((x) => (g.length > 1 ? `${x.n} ` : '') + about(mins(x))))}.${had ? ' It took the place of your last pack. Undo brings that back.' : ''}${g.some((x) => mins(x) < a.min - 8) ? ' That is shorter than you asked for, because there is not enough on this topic yet.' : ''}`);
   }
   const gs = named(a.g);
   if (!gs.length) return say1(`A pack can have up to ${MAX.groups} groups.`);
-  if (a.guess && gs[0].p.length) a.aim = topAim(gs[0]); // no topic was named, so go by what the group already has
+  if (a.guess && gs[0].p.length) { const t = topTopic(gs[0]); if (t !== a.aim) a.sub = []; a.aim = t; } else if (a.guess && ['make', 'lesson', 'find'].includes(a.do)) say1(`No topic was named, so this is about ${TOPIC[a.aim]}.`); // no topic was named, so go by what the group already has
   if (a.g.length && a.g[0] !== '*') cur = pack.g.indexOf(gs[0]);
   if (a.do === 'group') { let g = gs[0]; if (!a.g.length) { const n = a.name || ['Kopi', 'Teh', 'Milo', 'Bandung'].find((x) => !pack.g.some((y) => y.n === x)); g = named([n])[0]; } if (!g) return say1(`A pack can have up to ${MAX.groups} groups.`); cur = pack.g.indexOf(g); return say1(`The group ${g.n} is ready.`); }
   if (a.do === 'ungroup') { if (pack.g.length < 2) return say1('There is only one group.'); pack.g = pack.g.filter((g) => !gs.includes(g)); if (!pack.g.length) pack = blank(); cur = 0; return say1(`Removed the group ${list(gs.map((g) => g.n))}.`); }
@@ -336,24 +341,24 @@ function doStep(a, res) {
     const g = gs[0], at = a.at === -1 && !g.p.some(([x]) => BY[x].made) ? nth(g) : a.at === -1 ? g.p.findLastIndex(([x]) => BY[x].made) : nth(g), old = g.p[at] && BY[g.p[at][0]];
     if (!old) return say1('There is no question with that number.');
     if (old.made && a.swap) { const id = swapFor(old.id); g.p[at] = [id, g.p[at][1]]; res.ids.push(id); return say1(`Question ${at + 1} is now a different version.`); }
-    const ids = old.made ? others(Array(Math.min(a.n, MAX.pieces)).fill(old.made)) : newOnes({ aim: old.aim, n: Math.min(a.n, MAX.pieces) }), got = push(ids); res.ids.push(...got);
-    return say1(old.made && !ids.length ? 'Your pack already has every version of this question.' : ids.length && !got.length ? '' : got.length ? (old.made ? `Added ${count(got.length, 'more version')} of question ${at + 1} to ${who(gs)}.${ids.length < Math.min(a.n, MAX.pieces) ? ' There are no more versions of this question.' : ''}` : `That piece has fixed words, so I added ${count(got.length, 'new question')} on ${TOPIC[old.aim]} to ${who(gs)}.`) : `I can't make new questions on ${TOPIC[old.aim]} yet.`);
+    const ids = old.made ? others(Array(Math.min(a.n, MAX.pieces)).fill(old.made)) : newOnes({ aim: topicOf(old), n: Math.min(a.n, MAX.pieces) }), got = push(ids); res.ids.push(...got);
+    return say1(old.made && !ids.length ? 'Your pack already has every version of this question.' : ids.length && !got.length ? '' : got.length ? (old.made ? `Added ${count(got.length, 'more version')} of question ${at + 1} to ${who(gs)}.${ids.length < Math.min(a.n, MAX.pieces) ? ' There are no more versions of this question.' : ''}` : `That piece has fixed words, so I added ${count(got.length, 'new question')} on ${TOPIC[topicOf(old)]} to ${who(gs)}.`) : `I can't make new questions on ${TOPIC[topicOf(old)]} yet.`);
   }
   if (a.do === 'find') {
-    const had = gs.flatMap((g) => g.p.map(([x]) => x)), want = a.kind === 'play' ? ['try', 'paper'] : [a.kind], id = ready(a.aim, want, had)[0];
-    if (!id) return say1(`There is no ${a.kind === 'play' ? 'activity' : { paper: 'activity on paper', notes: 'set of notes', story: 'story', code: 'coding task' }[a.kind]} about ${TOPIC[a.aim]} ${had.length ? 'that is not in the pack already' : 'yet'}.`);
+    const had = gs.flatMap((g) => g.p.map(([x]) => x)), want = a.kind === 'play' ? ['try', 'paper'] : [a.kind], id = ready(a.aim, want, had, a.sub)[0];
+    if (!id) return say1(`There is no ${a.kind === 'play' ? 'activity' : { paper: 'activity on paper', notes: 'set of notes', story: 'story', code: 'coding task' }[a.kind]} about ${topicName(a)} ${had.length ? 'that is not in the pack already' : 'yet'}.`);
     if (!push([id]).length) return null; return say1(`Added “${BY[id].title}” to ${who(gs)}.`);
   }
   if (a.do === 'make') {
     const n = Math.min(a.n, MAX.pieces); let ids = newOnes({ ...a, n }, res.msgs);
-    if (ids.length) { const got = push(ids); res.ids.push(...got); return say1(got.length ? `Added ${count(got.length, 'new question')} on ${TOPIC[a.aim]} to ${who(gs)}.` : ''); }
-    ids = ready(a.aim, ['question'], gs.flatMap((g) => g.p.map(([x]) => x))).slice(0, n);
-    return say1(ids.length ? `I can't make new questions on ${TOPIC[a.aim]} yet, so I added ${count(push(ids).length, 'ready question')} from the sites to ${who(gs)}.` : `I can't make new questions on ${TOPIC[a.aim]} yet. Try the search below for activities on it.`);
+    if (ids.length) { const got = push(ids); res.ids.push(...got); return say1(got.length ? `Added ${count(got.length, 'new question')} on ${topicName(a)} to ${who(gs)}.` : ''); }
+    ids = ready(a.aim, ['question'], gs.flatMap((g) => g.p.map(([x]) => x)), a.sub).slice(0, n);
+    return say1(ids.length ? `I can't make new questions on ${topicName(a)} yet, so I added ${count(push(ids).length, 'ready question')} from the sites to ${who(gs)}.` : `I can't make new questions on ${topicName(a)} yet. Try the search below for activities on it.`);
   }
 }
 function runAsk(text) {
   text = text.trim().slice(0, 300); if (!text) return;
-  const g = pack.g[cur], steps = ASK.understand(text, { groups: pack.g.map((x) => x.n), aim: g.p.length ? topAim(g) : '' });
+  const g = pack.g[cur], steps = ASK.understand(text, { groups: pack.g.map((x) => x.n), aim: topTopic(g), h2: C.lv > 5 });
   if (steps[0]?.do === 'undo') { undoLast(); asked = { text, msgs: ['Undone.'], ids: [], topics: false }; return drawAsk(); }
   const res = { msgs: [], ids: [], topics: false }, was = JSON.stringify([pack, cur]);
   keep(); steps.forEach((a) => { if (a.do !== 'undo') doStep(a, res); });
@@ -386,17 +391,17 @@ function listen(b, note, lang = 'en-SG') {
     if (e.error === 'language-not-supported' && lang === 'en-SG') { again = true; return; }
     wrong = { 'not-allowed': 'The browser did not allow the microphone. Allow it from the icon beside the address, then try again.', 'service-not-allowed': `This browser can't turn speech into words here. ${TYPE}`, 'language-not-supported': `This browser can't turn speech into words here. ${TYPE}`, network: `This browser could not reach its speech service. ${TYPE}`, 'no-speech': 'I did not hear anything. Press Speak, and talk after the button turns red.', 'audio-capture': 'No microphone was found.', aborted: '' }[e.error] ?? `The microphone stopped. ${TYPE}`;
   };
-  r.onend = () => { ear = null; idle(); if (again) return listen(b, note, 'en-US'); note.textContent = wrong; note.hidden = !wrong; if (heard) { const st = { groups: pack.g.map((x) => x.n), aim: '' }, best = heard.find((t) => !ASK.understand(t, st).some((a) => a.do === 'look')) || heard[0]; askEl.value = best; runAsk(best); } };
+  r.onend = () => { ear = null; idle(); if (again) return listen(b, note, 'en-US'); note.textContent = wrong; note.hidden = !wrong; if (heard) { const st = { groups: pack.g.map((x) => x.n), aim: '', h2: C.lv > 5 }, best = heard.find((t) => !ASK.understand(t, st).some((a) => a.do === 'look')) || heard[0]; askEl.value = best; runAsk(best); } };
   b.classList.add('on'); b.lastChild.textContent = 'Listening. Press to stop'; b.setAttribute('aria-pressed', 'true'); note.hidden = true;
   try { r.start(); } catch { ear = null; idle(); note.textContent = `The microphone did not start. ${TYPE}`; note.hidden = false; }
 }
 function askBar() {
   askOut = h('div', { class: 'askout' });
   const note = h('p', { class: 'note', role: 'alert', hidden: true }), go = () => runAsk(askEl.value);
-  askEl = h('input', { id: 'f-ask', maxlength: 300, value: asked.text, autocomplete: 'off', placeholder: 'Give me 3 variations of linear search questions', onkeydown: (e) => { if (e.key === 'Enter' && !e.isComposing) go(); } });
+  askEl = h('input', { id: 'f-ask', maxlength: 300, value: asked.text, autocomplete: 'off', placeholder: C.ask.tries[0], onkeydown: (e) => { if (e.key === 'Enter' && !e.isComposing) go(); } });
   const dot = h('span', { class: 'dot', 'aria-hidden': 'true' }), mic = h('button', { type: 'button', class: 'chip mic', 'aria-pressed': 'false', onclick: () => listen(mic, note) }, dot, h('span', {}, 'Speak'));
   const box = h('section', { class: 'ask', 'aria-label': 'Ask for what you need' }, h('label', { for: 'f-ask' }, 'Ask for what you need'), h('div', { class: 'askrow' }, askEl, Ear ? mic : '', btn('Do it', go, 'go')), note,
-    h('details', { class: 'look' }, h('summary', {}, 'What can I ask for?'), h('div', {}, h('div', { class: 'row' }, ...TRY.map((t) => btn(t, () => { askEl.value = t; runAsk(t); }))), h('p', { class: 'small' }, 'New questions are ready for linear search, smallest and largest, total and average, extraction, and splitting a string. This page follows set rules, so it understands requests like these, not every sentence.'))),
+    h('details', { class: 'look' }, h('summary', {}, 'What can I ask for?'), h('div', {}, h('div', { class: 'row' }, ...C.ask.tries.map((t) => btn(t, () => { askEl.value = t; runAsk(t); }))), h('p', { class: 'small' }, `New questions are ready for ${C.ask.ready}. This page follows set rules, so it understands requests like these, not every sentence.`))),
     h('p', { class: 'small' }, Ear ? `${'When you press Speak, your browser turns the sound into words. It may send the sound to its maker, such as Google or Apple.'} This page gets only the words, and sends them nowhere. Do not say a student’s name.` : `This browser can't listen from a web page. ${TYPE}`), askOut);
   drawAsk(); return box;
 }

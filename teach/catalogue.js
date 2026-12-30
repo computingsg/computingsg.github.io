@@ -140,10 +140,16 @@ const STARTS = [
 ];
 // One page for each course. The page says which one it is: <html data-course="h2">.
 const COURSES = {
-  g3: { path: 'g3/', ask: true, draft: 'packs.draft', lv: 5, aims: ['best', 'search', 'total', 'pick', 'split', 'design', 'sort'], img: 'gala.jpg', alt: 'A girl compares stopwatches at the timing table of a school swimming gala as six swimmers race.', terms: TERMS, starts: STARTS,
+  g3: { path: 'g3/', // ask: what the ask bar offers. main is the topic when none is named, and without it the page asks.
+    ask: { topics: ['search', 'best', 'total', 'pick', 'split', 'binary', 'sort', 'design'], ready: 'linear search, smallest and largest, total and average, extraction, and splitting a string',
+      tries: ['Give me 3 variations of linear search questions', 'Plan a 20 minute lesson on averages for three groups', 'Make 2 harder questions on extraction for Milo', 'Add a card game for Kopi', 'Tell Teh to work in pairs', 'Another version of question 1', 'Print a worksheet with answers'] },
+    draft: 'packs.draft', lv: 5, aims: ['best', 'search', 'total', 'pick', 'split', 'design', 'sort'], img: 'gala.jpg', alt: 'A girl compares stopwatches at the timing table of a school swimming gala as six swimmers race.', terms: TERMS, starts: STARTS,
     ph: '“find a name in a list” or “2.5”', eg: 'Searching a list', levels: [['', 'Any'], ['easy', 'Gentler than G3'], ['g3', 'G3'], ['hard', 'Harder than G3']],
     help: { fresh: [{ search: ['g3-forty'], best: ['p-cards'], sort: ['ct-line'], total: ['zero-loop'] }, ['g3-linear']], more: [{ search: ['h2-q1', 'h2-e1'], sort: ['h2-sorting'], total: ['g3-e2'] }, ['g3-e1', 'g3-lane']], note: [{ best: 'g3-minmax', total: 'g3-total', sort: 'h2-sorting' }, 'g3-linear'], check: [{ best: 'g3-q1', total: 'g3-q3' }, 'g3-q2'] } },
-  h2: { path: 'h2/', draft: 'packs.draft.h2', lv: 6, aims: ['sort', 'search', 'grow'], img: 'marathon.jpg', alt: 'A girl stands at the finishing line of a night marathon along a lit bridge, holding a tablet, as runners of all ages stream past.',
+  h2: { path: 'h2/',
+    ask: { main: 'binary', topics: ['binary', 'search', 'sort', 'grow'], ready: 'binary search, linear search, bubble sort, insertion sort, merge sort, quicksort, and Big-O',
+      tries: ['Give me 3 variations of binary search questions', 'Plan a 20 minute lesson on merge sort for three groups', 'Make 2 harder questions on Big-O for Milo', 'Add a card game for Kopi', 'Tell Teh to work in pairs', 'Another version of question 1', 'Print a worksheet with answers'] },
+    draft: 'packs.draft.h2', lv: 6, aims: ['sort', 'search', 'grow'], img: 'marathon.jpg', alt: 'A girl stands at the finishing line of a night marathon along a lit bridge, holding a tablet, as runners of all ages stream past.',
     terms: [['Binary search', 'Searching a sorted list by repeatedly discarding half of it.'], ['Merge sort', 'A sort that splits a list, sorts the halves and merges them.'], ['Quicksort', 'A sort that divides a list around a pivot.'], ['Pivot', 'The value around which quicksort divides a list.'], ['Big-O notation', 'A way to describe how the work of an algorithm grows with the size of its input.'], ['Worst case', 'The input of a given size that needs the most work.']],
     ph: '“merge sort” or “big O”', eg: 'Merge sort and quicksort', levels: [['', 'Any'], ['easy', 'Gentler than H2'], ['hard', 'H2 or IB']],
     help: { fresh: [{ search: ['p-dict'], grow: ['h2-p-grow'] }, ['h2-p-merge']], more: [{ search: ['h2-e1', 'h2-faster'], grow: ['h2-e7', 'h2-hopeless'] }, ['h2-e4', 'h2-merge']], note: [{ search: 'h2-binary', grow: 'h2-bigo' }, 'h2-divide'], check: [{ search: 'h2-q2', grow: 'h2-q9' }, 'h2-q4'] },
