@@ -28,6 +28,7 @@ POLICY = {
 }
 # Added only to a page whose HTML, scripts or style sheets contain the text on the left.
 WHEN = {
+    '<video': {'media-src': ["'self'"]},
     'fonts.googleapis.com': {'style-src': ['https://fonts.googleapis.com'], 'font-src': ['https://fonts.gstatic.com']},
 }
 # Full addresses of scripts that a page may load from elsewhere.
@@ -117,7 +118,7 @@ def main():
         path = ROOT / name
         if re.search(r'(^|/)\.env|\.(pem|key|p12|pfx)$', name):
             faults.append(f'{name}: this kind of file often holds a secret, and this repository is public')
-        if path.suffix in {'.jpg', '.jpeg', '.png', '.webp', '.gif', '.ico', '.woff2', '.pdf', '.pptx', '.zip'}:
+        if path.suffix in {'.jpg', '.jpeg', '.png', '.webp', '.gif', '.ico', '.woff2', '.pdf', '.pptx', '.zip', '.mp4'}:
             continue
         text = path.read_text(encoding='utf-8', errors='replace')
         faults += [f'{name}: looks like it holds {what}' for what, rule in SECRETS.items() if re.search(rule, text)]
