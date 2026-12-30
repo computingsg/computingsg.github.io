@@ -65,6 +65,11 @@ code{font-family:"JetBrains Mono",monospace;font-size:.92em}
 .sheet th,.sheet td{border-color:#888}.sheet table{margin:10px 0}
 .top .topics{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:15px}.topics a{color:#fff;padding:4px 0}.topics a[aria-current]{font-weight:700;text-decoration:none;border-bottom:3px solid var(--mango)}body:has(.study) .topics{display:none}
 .pick{grid-template-columns:repeat(2,minmax(0,1fr));max-width:720px}.pick a{border-radius:12px;padding:16px 18px;background:var(--deep);color:#fff;text-decoration:none}.pick a:hover{background:#224a88}.pick b{font-size:24px}
+.ask{background:var(--soft);border-radius:16px;padding:16px 18px;margin:16px 0}.ask>label{font-size:19px;font-weight:700}.askrow{display:flex;gap:8px;margin:8px 0}.askrow input{flex:1}.askrow button{white-space:nowrap}.ask>.small{margin:8px 0 0}
+.dot{width:12px;height:12px;border-radius:50%;background:#c92a2a}.mic.on{background:#c92a2a;color:#fff;border-color:#c92a2a}.mic.on .dot{background:#fff}
+.qcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}.qcard{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px 16px}.qcard pre{font-size:13.5px}.qcard ol{padding-left:26px;margin:8px 0}
+@media(max-width:560px){.askrow{flex-wrap:wrap}.askrow input{flex:1 0 100%}.askrow button{flex:1}}
+.qcard pre,.step pre,.item pre{white-space:pre-wrap;overflow-wrap:anywhere}
 /* The link to the video: for teachers, so it hides when a pack is open */
 .top .watch{margin-left:auto;color:#fff;font-weight:700;font-size:15px;padding:4px 0}body:has(.study) .watch{display:none}
 .video{max-width:1060px}.video video{display:block;width:100%;height:auto;margin:16px 0;border-radius:8px;background:#17325c}

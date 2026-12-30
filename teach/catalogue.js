@@ -140,7 +140,7 @@ const STARTS = [
 ];
 // One page for each course. The page says which one it is: <html data-course="h2">.
 const COURSES = {
-  g3: { path: 'g3/', draft: 'packs.draft', lv: 5, aims: ['best', 'search', 'total', 'pick', 'split', 'design', 'sort'], img: 'gala.jpg', alt: 'A girl compares stopwatches at the timing table of a school swimming gala as six swimmers race.', terms: TERMS, starts: STARTS,
+  g3: { path: 'g3/', ask: true, draft: 'packs.draft', lv: 5, aims: ['best', 'search', 'total', 'pick', 'split', 'design', 'sort'], img: 'gala.jpg', alt: 'A girl compares stopwatches at the timing table of a school swimming gala as six swimmers race.', terms: TERMS, starts: STARTS,
     ph: '“find a name in a list” or “2.5”', eg: 'Searching a list', levels: [['', 'Any'], ['easy', 'Gentler than G3'], ['g3', 'G3'], ['hard', 'Harder than G3']],
     help: { fresh: [{ search: ['g3-forty'], best: ['p-cards'], sort: ['ct-line'], total: ['zero-loop'] }, ['g3-linear']], more: [{ search: ['h2-q1', 'h2-e1'], sort: ['h2-sorting'], total: ['g3-e2'] }, ['g3-e1', 'g3-lane']], note: [{ best: 'g3-minmax', total: 'g3-total', sort: 'h2-sorting' }, 'g3-linear'], check: [{ best: 'g3-q1', total: 'g3-q3' }, 'g3-q2'] } },
   h2: { path: 'h2/', draft: 'packs.draft.h2', lv: 6, aims: ['sort', 'search', 'grow'], img: 'marathon.jpg', alt: 'A girl stands at the finishing line of a night marathon along a lit bridge, holding a tablet, as runners of all ages stream past.',
