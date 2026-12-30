@@ -1,7 +1,7 @@
 // Lesson pack maker: find pieces, build a pack with a version for each group, share it as a link or on paper.
 // Views: make (teacher), study (student), print (paper). The whole pack travels in the address after #, and nothing is sent anywhere.
 {
-const BASE = 'https://computing.sg/teach/';
+const BASE = 'https://computing.sg/teach/' + C.path;
 const MAX = { groups: 4, pieces: 12, title: 80, say: 500, note: 240, name: 24, link: 6000 };
 const $ = (id) => document.getElementById(id), main = $('main');
 const h = (tag, at = {}, ...kids) => {
@@ -31,7 +31,7 @@ let study = null; // { pack, missing, from: 'link' | 'teacher', g }
 function blank() { return { t: '', f: '', g: [{ n: 'Everyone', i: '', k: 0, o: 0, p: [] }] }; }
 const clone = (x) => JSON.parse(JSON.stringify(x));
 const keep = () => { undo.push(JSON.stringify([pack, cur])); if (undo.length > 40) undo.shift(); };
-const save = () => { try { localStorage.setItem('packs.draft', JSON.stringify(pack)); } catch { /* private browsing */ } };
+const save = () => { try { localStorage.setItem(C.draft, JSON.stringify(pack)); } catch { /* private browsing */ } };
 
 /* ---------- The pack inside a link ---------- */
 const AB = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
@@ -75,9 +75,10 @@ async function openHash(text) {
 
 /* ---------- Search ---------- */
 const STOP = new Set('a an and the of in on to for i my with is it how do does teach want lesson about using use class students student'.split(' '));
-const SAME = { largest: 'maximum', biggest: 'maximum', highest: 'maximum', max: 'maximum', lowest: 'minimum', smallest: 'minimum', min: 'minimum', searching: 'search', finding: 'find', sorting: 'sort', algorithms: 'algorithm', unplugged: 'paper', offline: 'paper', averages: 'average', mean: 'average', sum: 'total', sums: 'total', names: 'name', lists: 'list', loops: 'loop', games: 'game', comics: 'comic', cards: 'card', questions: 'question', strings: 'string', halving: 'halve', swimming: 'swim', swimmer: 'swim', swimmers: 'swim', };
+const SAME = { bigo: 'big', complexity: 'efficiency', sorts: 'sort', searches: 'search', largest: 'maximum', biggest: 'maximum', highest: 'maximum', max: 'maximum', lowest: 'minimum', smallest: 'minimum', min: 'minimum', searching: 'search', finding: 'find', sorting: 'sort', algorithms: 'algorithm', unplugged: 'paper', offline: 'paper', averages: 'average', mean: 'average', sum: 'total', sums: 'total', names: 'name', lists: 'list', loops: 'loop', games: 'game', comics: 'comic', cards: 'card', questions: 'question', strings: 'string', halving: 'halve', swimming: 'swim', swimmer: 'swim', swimmers: 'swim', };
 const words = (s) => s.toLowerCase().replace(/[^a-z0-9. ]+/g, ' ').split(/\s+/).map((w) => w.replace(/^\.+|\.+$/g, '')).filter(Boolean).map((w) => SAME[w] || w);
-const INDEX = PIECES.map((p) => ({ p, a: words(p.title), b: words(`${p.words} ${p.kind} ${KINDS[p.kind]} ${AIMS[p.aim]} ${p.aim}`), c: words(`${p.does} ${SITES[p.site]} ${p.site === 'g3' ? '2.5 algorithm designing' : 'algorithm'}`) }));
+const HERE = PIECES.filter((p) => C.aims.includes(p.aim) && (!p.only || COURSES[p.only] === C));
+const INDEX = HERE.map((p) => ({ p, a: words(p.title), b: words(`${p.words} ${p.kind} ${KINDS[p.kind]} ${AIMS[p.aim]} ${p.aim}`), c: words(`${p.does} ${SITES[p.site]} ${p.site === 'g3' ? '2.5 algorithm designing' : 'algorithm'}`) }));
 const lvName = (p) => ({ 1: 'Primary 1 to 2', 3: 'Primary 5 to 6', 4: 'Secondary 1 to 2', 5: 'G3', 6: 'H2 or IB' })[p.lv];
 function results() {
   const hit = (list, w) => (list.includes(w) ? 1 : w.length > 2 && list.some((x) => x.startsWith(w)) ? 0.7 : 0);
@@ -88,12 +89,12 @@ function results() {
     let score = 0, met = 0;
     for (const w of ask) { const s = 4 * hit(x.a, w) + 3 * hit(x.b, w) + hit(x.c, w); score += s; if (s) met++; }
     return { p: x.p, score, met };
-  }).filter(({ p, met }) => (!ask.length || met >= Math.ceil(ask.length * 0.5)) && (!find.kind || p.kind === find.kind) && (!find.lv || (find.lv === 'easy' ? p.lv < 5 : find.lv === 'g3' ? p.lv === 5 : p.lv > 5)) && (!find.time || p.min <= +find.time) && (!find.paper || p.kind === 'paper'))
-    .sort((a, b) => b.met - a.met || b.score - a.score || Math.abs(a.p.lv - 5) - Math.abs(b.p.lv - 5)).map((x) => x.p);
+  }).filter(({ p, met }) => (!ask.length || met >= Math.ceil(ask.length * 0.5)) && (!find.kind || p.kind === find.kind) && (!find.lv || (find.lv === 'easy' ? p.lv < C.lv : find.lv === 'g3' ? p.lv === 5 : p.lv > 5)) && (!find.time || p.min <= +find.time) && (!find.paper || p.kind === 'paper'))
+    .sort((a, b) => b.met - a.met || b.score - a.score || Math.abs(a.p.lv - C.lv) - Math.abs(b.p.lv - C.lv)).map((x) => x.p);
 }
 function swaps(id) {
   const me = BY[id], had = new Set(pack.g[cur].p.map(([x]) => x));
-  const kin = PIECES.filter((p) => p.aim === me.aim && !had.has(p.id));
+  const kin = HERE.filter((p) => p.aim === me.aim && !had.has(p.id));
   const why = (p) => (p.kind === 'paper' ? 'Without a screen' : p.lv < me.lv ? 'Gentler' : p.lv > me.lv ? 'Harder' : p.kind !== me.kind ? 'Another way in' : 'Same level');
   const seen = {};
   return kin.map((p) => [p, why(p)]).sort((a, b) => Math.abs(a[0].lv - me.lv) - Math.abs(b[0].lv - me.lv) || (b[0].kind === me.kind) - (a[0].kind === me.kind)).filter(([, w]) => (seen[w] = (seen[w] || 0) + 1) <= 2).slice(0, 7);
@@ -104,6 +105,7 @@ const blocks = (list) => list.map((b) => {
   if (typeof b === 'string') return para(b);
   if (b.code) return h('pre', { tabindex: '0' }, h('code', {}, b.code));
   if (b.key) return para(b.key, 'key');
+  if (b.table) return h('div', { class: 'scroll', tabindex: '0' }, h('table', {}, h('thead', {}, h('tr', {}, ...b.table[0].map((x) => h('th', { scope: 'col' }, x)))), h('tbody', {}, ...b.table.slice(1).map((r) => h('tr', {}, ...r.map((x, i) => h(i ? 'td' : 'th', i ? {} : { scope: 'row' }, x)))))));
   if (b.ul) return h('ul', {}, ...b.ul.map((x) => { const l = h('li'); l.innerHTML = rich(x); return l; }));
   if (b.ex) return [para('**Example.** ' + b.ex.q), h('ol', {}, ...b.ex.steps.map((s) => h('li', {}, s))), para('**Answer:** ' + b.ex.a)];
   return null;
@@ -145,7 +147,7 @@ function show(p, headed) {
     box.append(...(headed ? [] : [para(p.title)]), h('div', { class: 'opts' }, ...order(p.id, d.opts.length).map((k) => btn(d.opts[k], () => { fb.hidden = false; fb.className = 'fb ' + (k ? 'hmm' : 'good'); fb.textContent = k ? `Not yet. ${d.hints[k - 1]} Try again.` : `Yes. ${d.why}`; }))), fb);
   } else if (d.type === 'exam') {
     const id = 'a-' + p.id + (headed ? '' : '-x');
-    box.append(para(d.q), h('label', { for: id }, 'Your answer ', h('small', {}, 'It stays on this page and is not sent.')), h('textarea', { id, rows: 4 }), h('details', { class: 'look' }, h('summary', {}, `Check with the marking points (${d.s.length} marks)`), h('div', {}, ...d.s.map((s) => h('label', { class: 'check' }, h('input', { type: 'checkbox' }), h('span', {}, s))))));
+    box.append(para(d.q), d.code ? h('pre', { tabindex: '0' }, h('code', {}, d.code)) : '', h('label', { for: id }, 'Your answer ', h('small', {}, 'It stays on this page and is not sent.')), h('textarea', { id, rows: 4 }), h('details', { class: 'look' }, h('summary', {}, `Check with the marking points (${d.s.length} marks)`), h('div', {}, ...d.s.map((s) => h('label', { class: 'check' }, h('input', { type: 'checkbox' }), h('span', {}, s))))));
   } else if (d.type === 'paper') {
     box.append(d.code ? h('pre', { tabindex: '0' }, h('code', {}, d.code)) : '', h('ol', {}, ...d.steps.map((s) => h('li', {}, s))), para('**Talk about it:** ' + d.ask), h('details', { class: 'look' }, h('summary', {}, 'Show the answer'), h('div', {}, d.a)));
   }
@@ -154,9 +156,9 @@ function show(p, headed) {
 const plain = (p) => { // the same piece as text, to paste into a document
   const d = p.in, o = [p.title, ''], un = (s) => s.replace(/\*\*|`/g, '');
   if (!d) o.push(p.does, p.url);
-  else if (d.type === 'notes') d.b.forEach((b) => o.push(typeof b === 'string' ? un(b) : b.code || un(b.key || '') || (b.ul ? b.ul.map((x) => '• ' + un(x)).join('\n') : `Example. ${b.ex.q}\n${b.ex.steps.map((s, i) => `${i + 1}. ${s}`).join('\n')}\nAnswer: ${b.ex.a}`), ''));
+  else if (d.type === 'notes') d.b.forEach((b) => o.push(typeof b === 'string' ? un(b) : b.code || un(b.key || '') || (b.table ? b.table.map((r) => r.join('\t')).join('\n') : '') || (b.ul ? b.ul.map((x) => '• ' + un(x)).join('\n') : `Example. ${b.ex.q}\n${b.ex.steps.map((s, i) => `${i + 1}. ${s}`).join('\n')}\nAnswer: ${b.ex.a}`), ''));
   else if (d.type === 'quick') o.push(...order(p.id, d.opts.length).map((k, i) => `${AB[i]}. ${d.opts[k]}`));
-  else if (d.type === 'exam') o.push(un(d.q), '', 'Marking points:', ...d.s.map((s) => '• ' + s));
+  else if (d.type === 'exam') o.push(un(d.q), ...(d.code ? ['', d.code] : []), '', 'Marking points:', ...d.s.map((s) => '• ' + s));
   else if (d.type === 'paper') o.push(...(d.code ? [d.code, ''] : []), ...d.steps.map((s, i) => `${i + 1}. ${s}`), '', d.ask);
   else o.push(p.does, 'Times: 31.2, 29.8, 30.5, 29.1, 33.0, 30.9');
   return o.join('\n') + `\n\nFrom ${SITES[p.site]}, computing.sg, CC BY-NC-SA 4.0`;
@@ -171,15 +173,16 @@ function add(id) {
   if (!free.length) return say('It is already in the pack, or the pack is full.');
   change(() => free.forEach((g) => g.p.push([id, ''])), `Added to ${all ? 'every group' : pack.g[cur].n}`);
 }
+const forAim = (what, aim) => C.help[what][0][aim] || C.help[what][1];
 const HELP = [
-  ['is new to the idea', () => { const g = pack.g[cur], aim = topAim(g); front(g, { search: ['g3-forty'], best: ['p-cards'], sort: ['ct-line'], total: ['zero-loop'] }[aim] || ['g3-linear']); }],
+  ['is new to the idea', () => { const g = pack.g[cur], aim = topAim(g); front(g, forAim('fresh', aim)); }],
   ['finds long text hard', () => { pack.g[cur].k = 1; }],
   ['loses focus', () => { pack.g[cur].o = 1; }],
-  ['is already secure', () => { const g = pack.g[cur], aim = topAim(g); g.p = g.p.filter(([id]) => BY[id].lv >= 5 && BY[id].kind !== 'notes'); back(g, { search: ['h2-q1', 'h2-e1'], sort: ['h2-sorting'], total: ['g3-e2'] }[aim] || ['g3-e1', 'g3-lane']); if (!g.i) g.i = 'When would this method fail? Bring one example.'; }],
-  ['was absent', () => { const g = pack.g[cur], a = topAim(g); const n = g.p.filter(([id]) => BY[id].kind === 'notes').slice(0, 1), q = g.p.filter(([id]) => BY[id].in?.type === 'quick').slice(0, 1); g.p = [...(n.length ? n : [[{ best: 'g3-minmax', total: 'g3-total', sort: 'h2-sorting' }[a] || 'g3-linear', '']]), ...(q.length ? q : [[{ best: 'g3-q1', total: 'g3-q3' }[a] || 'g3-q2', '']])]; }],
-  ['has no device at home', () => { const g = pack.g[cur]; const out = []; g.p.forEach(([id, n]) => { const p = BY[id]; const ok = p.in && p.in.type !== 'scan'; const alt = ok ? id : PIECES.find((x) => x.kind === 'paper' && x.aim === p.aim && !out.some(([y]) => y === x.id))?.id; if (alt && !out.some(([y]) => y === alt)) out.push([alt, alt === id ? n : '']); }); g.p = out.length ? out : [['p-dict', '']]; }],
+  ['is already secure', () => { const g = pack.g[cur], aim = topAim(g); g.p = g.p.filter(([id]) => BY[id].lv >= C.lv && BY[id].kind !== 'notes'); back(g, forAim('more', aim)); if (!g.i) g.i = 'When would this method fail? Bring one example.'; }],
+  ['was absent', () => { const g = pack.g[cur], a = topAim(g); const n = g.p.filter(([id]) => BY[id].kind === 'notes').slice(0, 1), q = g.p.filter(([id]) => BY[id].in?.type === 'quick').slice(0, 1); g.p = [...(n.length ? n : [[forAim('note', a), '']]), ...(q.length ? q : [[forAim('check', a), '']])]; }],
+  ['has no device at home', () => { const g = pack.g[cur]; const out = []; g.p.forEach(([id, n]) => { const p = BY[id]; const ok = p.in && p.in.type !== 'scan'; const alt = ok ? id : HERE.find((x) => x.kind === 'paper' && x.aim === p.aim && !out.some(([y]) => y === x.id))?.id; if (alt && !out.some(([y]) => y === alt)) out.push([alt, alt === id ? n : '']); }); g.p = out.length ? out : [['p-dict', '']]; }],
 ];
-const topAim = (g) => { const c = {}; g.p.forEach(([id]) => { c[BY[id].aim] = (c[BY[id].aim] || 0) + 1; }); return Object.keys(c).sort((a, b) => c[b] - c[a])[0] || 'search'; };
+const topAim = (g) => { const c = {}; g.p.forEach(([id]) => { c[BY[id].aim] = (c[BY[id].aim] || 0) + 1; }); return Object.keys(c).sort((a, b) => c[b] - c[a])[0] || C.aims[0]; };
 const front = (g, ids) => { g.p = [...ids.map((x) => g.p.find(([y]) => y === x) || [x, '']), ...g.p.filter(([y]) => !ids.includes(y))].slice(0, MAX.pieces); };
 const back = (g, ids) => { ids.forEach((x) => { if (g.p.length < MAX.pieces && !g.p.some(([y]) => y === x)) g.p.push([x, '']); }); };
 
@@ -190,7 +193,7 @@ function drawHits() {
     const inn = all ? pack.g.every((g) => g.p.some(([x]) => x === p.id)) : pack.g[cur].p.some(([x]) => x === p.id);
     const det = h('details', { class: 'look', ontoggle: (e) => { if (e.target.open && e.target.children.length < 2) e.target.append(h('div', {}, show(p), h('p', { class: 'row' }, btn('Copy the text', (ev) => copy(plain(p), ev.currentTarget)), btn('Copy with an AI request', (ev) => copy(`Rewrite this activity for a student who reads slowly. Keep the aim, the numbers and any code exactly the same. Use short sentences.\n\n${plain(p)}`, ev.currentTarget))))); } }, h('summary', {}, 'Look inside'));
     return h('div', { class: 'hit' }, h('div', {}, h('h3', {}, p.title), h('p', { class: 'meta' }, meta(p)), h('p', {}, p.does)), btn(inn ? 'Added' : 'Add', () => add(p.id), 'chip', { disabled: inn, 'aria-label': `${inn ? 'Added' : 'Add'}: ${p.title}` }), det);
-  }) : [h('div', { class: 'note' }, h('p', {}, 'Nothing matches. Try fewer words, such as “search” or “average”, or clear the filters.'), btn('Clear the search', () => { find = { q: '', kind: '', lv: '', time: '', paper: false }; draw(); }))]));
+  }) : [h('div', { class: 'note' }, h('p', {}, 'Nothing matches. Try fewer words, such as “search” or “sort”, or clear the filters.'), btn('Clear the search', () => { find = { q: '', kind: '', lv: '', time: '', paper: false }; draw(); }))]));
 }
 const field = (label, note, el) => h('label', {}, label, note ? h('small', {}, ' ' + note) : '', el);
 const typed = (get, set, at, tag = 'input') => { let first = true; return h(tag, { value: get(), oninput: (e) => { if (first) { keep(); first = false; } set(e.target.value); save(); shareStale(); }, ...at }); };
@@ -201,7 +204,7 @@ function drawPack() {
   shareEl = h('div', { 'aria-live': 'polite' });
   packEl.replaceChildren(
     h('div', { class: 'row', style: 'justify-content:space-between' }, h('h2', {}, 'Your pack'), h('div', { class: 'row', style: 'margin:0' }, btn('Undo', () => { const u = undo.pop(); if (u) { [pack, cur] = JSON.parse(u); save(); drawPack(); drawHits(); say('Undone'); } }, 'link', { disabled: !undo.length }), btn('Clear', () => change(() => { pack = blank(); cur = 0; }, 'Cleared. Undo brings it back.'), 'link'))),
-    field('Title', '', typed(() => pack.t, (v) => { pack.t = v; }, { id: 'f-title', maxlength: MAX.title, placeholder: 'For example: Searching a list' })),
+    field('Title', '', typed(() => pack.t, (v) => { pack.t = v; }, { id: 'f-title', maxlength: MAX.title, placeholder: 'For example: ' + C.eg })),
     h('div', { class: 'tabs', role: 'group', 'aria-label': 'Groups' }, ...pack.g.map((x, i) => btn(x.n || 'Group', () => { cur = i; swapAt = -1; drawPack(); drawHits(); }, 'chip', { 'aria-pressed': String(i === cur) })), pack.g.length < MAX.groups ? btn('+ Group', () => change(() => { const names = ['Kopi', 'Teh', 'Milo', 'Bandung', 'Kosong'].filter((x) => !pack.g.some((y) => y.n === x)); if (pack.g.length === 1 && pack.g[0].n === 'Everyone') pack.g[0].n = names.shift(); pack.g.push({ ...clone(pack.g[cur]), n: names[0] }); cur = pack.g.length - 1; }, 'New group, copied from the last one')) : ''),
     pack.g.length > 1 ? h('p', { class: 'small' }, 'A new group starts as a copy. Change what is different.') : '',
     pack.g.length > 1 ? h('div', { class: 'row', style: 'align-items:end;flex-wrap:nowrap' }, h('div', { style: 'flex:1' }, field('Name of this group', '', typed(() => g.n, (v) => { g.n = v; const b = packEl.querySelector('.tabs [aria-pressed=true]'); if (b) b.textContent = v || 'Group'; }, { id: 'f-name', maxlength: MAX.name }))), btn('Remove group', () => change(() => { pack.g.splice(cur, 1); cur = Math.max(0, cur - 1); if (pack.g.length === 1) pack.g[0].n = 'Everyone'; }, 'Group removed'))) : '',
@@ -235,13 +238,13 @@ function drawMake() {
   mobEl = h('div', { class: 'mob' }, btn('Find', () => tab('find'), 'chip'), btn('Your pack', () => tab('pack'), 'chip'));
   twoEl = h('div', { class: 'two' }, h('section', { class: 'find', 'aria-label': 'Find pieces' },
     h('h2', { style: 'margin-bottom:10px' }, 'Find a piece'),
-    h('label', { for: 'f-q', class: 'sr' }, 'Search'), h('input', { id: 'f-q', type: 'search', value: find.q, placeholder: 'Try “find a name in a list” or “2.5”', oninput: (e) => { find.q = e.target.value; drawHits(); } }),
-    h('div', { class: 'filters' }, sel('f-lv', 'Level', 'lv', [['', 'Any'], ['easy', 'Gentler than G3'], ['g3', 'G3'], ['hard', 'Harder than G3']]), sel('f-kind', 'Kind', 'kind', [['', 'Any'], ...Object.entries(KINDS)]), sel('f-time', 'Time', 'time', [['', 'Any'], ['5', '5 min or less'], ['10', '10 min or less'], ['20', '20 min or less']])),
+    h('label', { for: 'f-q', class: 'sr' }, 'Search'), h('input', { id: 'f-q', type: 'search', value: find.q, placeholder: 'Try ' + C.ph, oninput: (e) => { find.q = e.target.value; drawHits(); } }),
+    h('div', { class: 'filters' }, sel('f-lv', 'Level', 'lv', C.levels), sel('f-kind', 'Kind', 'kind', [['', 'Any'], ...Object.entries(KINDS)]), sel('f-time', 'Time', 'time', [['', 'Any'], ['5', '5 min or less'], ['10', '10 min or less'], ['20', '20 min or less']])),
     h('div', { class: 'row' }, h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: find.paper, onchange: (e) => { find.paper = e.target.checked; drawHits(); } }), 'Without a screen'), h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: all, onchange: (e) => { all = e.target.checked; drawHits(); } }), 'Add to every group')),
     hitsEl), packEl);
   const tab = (s) => { side = s; twoEl.className = 'two at-' + s; [...mobEl.children].forEach((b, i) => b.setAttribute('aria-pressed', String((i ? 'pack' : 'find') === s))); };
   main.replaceChildren(h('div', { class: 'wrap' }, h('h1', {}, 'Make a lesson pack'), h('p', { style: 'margin:8px 0 0' }, 'Begin with a ready-made pack and change it, or build your own from the search.'),
-    h('div', { class: 'starts' }, ...STARTS.map((s) => h('button', { type: 'button', onclick: () => { change(() => { pack = { t: s.t, f: s.f, g: s.g.map((g) => ({ k: 0, o: 0, ...clone(g) })) }; cur = 0; swapAt = -1; }, `${s.n} is ready to change`); tab('pack'); } }, h('b', {}, s.n), h('span', {}, s.d)))), mobEl, twoEl));
+    h('div', { class: 'starts' }, ...C.starts.map((s) => h('button', { type: 'button', onclick: () => { change(() => { pack = { t: s.t, f: s.f, g: s.g.map((g) => ({ k: 0, o: 0, ...clone(g) })) }; cur = 0; swapAt = -1; }, `${s.n} is ready to change`); tab('pack'); } }, h('b', {}, s.n), h('span', {}, s.d)))), mobEl, twoEl));
   drawPack(); drawHits(); tab(side);
 }
 
@@ -256,10 +259,10 @@ function drawStudy() {
   const body = g.o && n > 1 ? h('div', {}, S.at < total ? step(g.p[S.at], S.at) : last, h('p', { class: 'row' }, S.at ? btn('Back', () => { S.at--; draw(); }) : '', S.at < n - 1 ? btn('Next piece', () => { S.at++; draw(); }, 'go') : '', h('span', { class: 'small' }, `${S.at + 1} of ${n}`))) : h('div', {}, ...g.p.map(step), last);
   main.replaceChildren(
     h('div', { class: 'back' }, S.from === 'teacher' ? [h('b', {}, 'You are seeing what a student sees.'), btn('Back to your pack', () => { view = 'make'; side = 'pack'; draw(); }), ...(S.pack.g.length > 1 ? S.pack.g.map((x, i) => btn(x.n, () => { S.g = i; S.at = 0; S.done = {}; draw(); }, 'chip', { 'aria-pressed': String(i === S.g) })) : [])] : [h('span', {}, 'Written by the person who shared this pack.'), btn('Make your own pack', () => { view = 'make'; draw(); })]),
-    h('div', { class: 'wrap study' }, h('div', { class: 'hero' }, h('div', {}, h('h1', {}, S.pack.t || 'Your pack'), h('p', { style: 'margin:10px 0 0' }, `${total} piece${total === 1 ? '' : 's'}, ${about(mins(g))}`)), h('img', { src: 'gala.jpg', alt: 'A girl compares stopwatches at the timing table of a school swimming gala as six swimmers race.' })),
+    h('div', { class: 'wrap study' }, h('div', { class: 'hero' }, h('div', {}, h('h1', {}, S.pack.t || 'Your pack'), h('p', { style: 'margin:10px 0 0' }, `${total} piece${total === 1 ? '' : 's'}, ${about(mins(g))}`)), h('img', { src: C.img, alt: C.alt })),
       S.missing ? h('p', { class: 'note' }, 'One or more pieces in this pack could not be found and are left out.') : '',
       g.i ? h('p', { class: 'say' }, g.i) : '',
-      g.k ? h('section', { class: 'step' }, h('h2', { style: 'margin-bottom:10px' }, 'Key words'), ...TERMS.map(([a, b]) => h('p', {}, h('b', {}, a + '. '), b))) : '',
+      g.k ? h('section', { class: 'step' }, h('h2', { style: 'margin-bottom:10px' }, 'Key words'), ...C.terms.map(([a, b]) => h('p', {}, h('b', {}, a + '. '), b))) : '',
       h('div', { class: 'bar' }, bar), count, body));
   paint();
 }
@@ -270,15 +273,15 @@ function paperHTML() {
   const one = ([id, note], i) => {
     const p = BY[id], d = p.in; let o = `<h2>${i + 1}. ${d?.type === 'quick' ? 'Choose one' : esc(p.title)}</h2>` + (note ? `<p><b>${esc(note)}</b></p>` : '');
     if (!d) o += `<p>${esc(p.does)}</p><p>Open: ${esc(p.url)}</p>`;
-    else if (d.type === 'notes') o += d.b.map((b) => (typeof b === 'string' ? `<p>${rich(b)}</p>` : b.code ? `<pre>${esc(b.code)}</pre>` : b.key ? `<p><b>Remember:</b> ${rich(b.key)}</p>` : b.ul ? `<ul>${b.ul.map((x) => `<li>${rich(x)}</li>`).join('')}</ul>` : `<p><b>Example.</b> ${rich(b.ex.q)}</p>${li(b.ex.steps)}<p><b>Answer:</b> ${rich(b.ex.a)}</p>`)).join('');
+    else if (d.type === 'notes') o += d.b.map((b) => (typeof b === 'string' ? `<p>${rich(b)}</p>` : b.code ? `<pre>${esc(b.code)}</pre>` : b.key ? `<p><b>Remember:</b> ${rich(b.key)}</p>` : b.table ? `<table>${b.table.map((r, i) => `<tr>${r.map((x) => (i ? `<td>${esc(x)}</td>` : `<th>${esc(x)}</th>`)).join('')}</tr>`).join('')}</table>` : b.ul ? `<ul>${b.ul.map((x) => `<li>${rich(x)}</li>`).join('')}</ul>` : `<p><b>Example.</b> ${rich(b.ex.q)}</p>${li(b.ex.steps)}<p><b>Answer:</b> ${rich(b.ex.a)}</p>`)).join('');
     else if (d.type === 'scan') o += '<p>Six swimmers finish in 31.2, 29.8, 30.5, 29.1, 33.0 and 30.9 seconds. The program starts with best = 31.2 and looks at one time after another. Write the value of best after each time.</p>' + lines(3);
     else if (d.type === 'quick') o += `<p>${rich(p.title)}</p><ol type="A">${order(p.id, 4).map((k) => `<li>${esc(d.opts[k])}</li>`).join('')}</ol>`;
-    else if (d.type === 'exam') o += `<p>${rich(d.q)} [${d.s.length}]</p>` + lines(d.s.length * 2);
+    else if (d.type === 'exam') o += `<p>${rich(d.q)} [${d.s.length}]</p>` + (d.code ? `<pre>${esc(d.code)}</pre>` : '') + lines(d.s.length * 2);
     else o += (d.code ? `<pre>${esc(d.code)}</pre>` : '') + li(d.steps) + `<p><b>Talk about it:</b> ${rich(d.ask)}</p>`;
     return o;
   };
   const ans = ([id], i) => { const p = BY[id], d = p.in; const a = !d ? '' : d.type === 'scan' ? '29.8, 29.8, 29.1, 29.1, 29.1' : d.type === 'quick' ? `${AB[order(p.id, 4).indexOf(0)]}. ${d.opts[0]}` : d.type === 'exam' ? d.s.join(' ') : d.type === 'paper' ? d.a : ''; return a ? `<p><b>${i + 1}.</b> ${rich(a)}</p>` : ''; };
-  return pack.g.filter((g) => g.p.length).map((g) => `<div class="grp"><h1>${esc(pack.t || 'Lesson pack')}</h1><p>${pack.g.length > 1 ? esc(g.n) + '. ' : ''}Name: ______________________</p>${g.i ? `<p><b>${esc(g.i)}</b></p>` : ''}${g.k ? `<h2>Key words</h2>${TERMS.map(([a, b]) => `<p><b>${esc(a)}.</b> ${esc(b)}</p>`).join('')}` : ''}${g.p.map(one).join('')}${pack.f ? `<h2>Before you go</h2><p>${esc(pack.f)}</p>${lines(3)}` : ''}${answers ? `<h2 class="ans">Answers for the teacher</h2>${g.p.map(ans).join('')}` : ''}<p><small>From computing.sg. Free to share and adapt for non-commercial use, with credit, under CC BY-NC-SA 4.0.</small></p></div>`).join('');
+  return pack.g.filter((g) => g.p.length).map((g) => `<div class="grp"><h1>${esc(pack.t || 'Lesson pack')}</h1><p>${pack.g.length > 1 ? esc(g.n) + '. ' : ''}Name: ______________________</p>${g.i ? `<p><b>${esc(g.i)}</b></p>` : ''}${g.k ? `<h2>Key words</h2>${C.terms.map(([a, b]) => `<p><b>${esc(a)}.</b> ${esc(b)}</p>`).join('')}` : ''}${g.p.map(one).join('')}${pack.f ? `<h2>Before you go</h2><p>${esc(pack.f)}</p>${lines(3)}` : ''}${answers ? `<h2 class="ans">Answers for the teacher</h2>${g.p.map(ans).join('')}` : ''}<p><small>From computing.sg. Free to share and adapt for non-commercial use, with credit, under CC BY-NC-SA 4.0.</small></p></div>`).join('');
 }
 function drawPrint() {
   const sheet = h('div', { class: 'sheet' }); sheet.innerHTML = paperHTML();
@@ -290,7 +293,7 @@ function drawPrint() {
 /* ---------- Start ---------- */
 const draw = () => ({ make: drawMake, study: drawStudy, print: drawPrint })[view]();
 async function start(was) {
-  try { const d = JSON.parse(localStorage.getItem('packs.draft')); if (d) pack = check(slim(d)).pack; } catch { /* no draft */ }
+  try { const d = JSON.parse(localStorage.getItem(C.draft)); if (d) pack = check(slim(d)).pack; } catch { /* no draft */ }
   if (was?.pack) ({ pack, cur, view, side, find, study } = was);
   if (was?.pack || !(await openHash(location.hash))) {
     draw();
